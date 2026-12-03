@@ -19,8 +19,8 @@ OUT="krunker-cheat.user.js"
 // @grant        GM_getResourceURL
 // @connect      127.0.0.1
 // @resource     tungtung https://github.com/tygovansteenpaal/krunker-lab/releases/download/v1.0.0/tung_tung_tung_sahur.glb
-// @require      https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js
-// @require      https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/loaders/GLTFLoader.js
+// @require      https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js
+// @require      https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js
 // ==/UserScript==
 HDR
 

@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Krunker Lab",
+  "version": "4.0.0",
+  "content_scripts": [{
+    "matches": ["https://krunker.io/*", "https://*.krunker.io/*"],
+    "run_at": "document_start",
+    "world": "MAIN",
+    "js": ["scene.js", "cheat.js", "menu.js", "bridge.js"]
+  }]
+}

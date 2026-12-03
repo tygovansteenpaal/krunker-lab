@@ -1,0 +1,3 @@
+{ "manifest_version": 3, "name": "KL cm", "version": "1.0.0",
+  "content_scripts": [{ "matches": ["https://krunker.io/*","https://*.krunker.io/*"], "run_at": "document_start", "js": ["stub.js"] }],
+  "web_accessible_resources": [{ "resources": ["cheat.js","menu.js"], "matches": ["https://krunker.io/*","https://*.krunker.io/*"] }] }

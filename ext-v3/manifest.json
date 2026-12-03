@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Krunker Lab",
+  "version": "3.1.0",
+  "description": "Loads only after the site has finished loading",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://krunker.io/*",
+        "https://*.krunker.io/*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "stub.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "scene.js",
+        "cheat.js",
+        "menu.js",
+        "bridge.js"
+      ],
+      "matches": [
+        "https://krunker.io/*",
+        "https://*.krunker.io/*"
+      ]
+    }
+  ]
+}

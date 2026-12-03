@@ -10,8 +10,8 @@
 // @grant        GM_getResourceURL
 // @connect      127.0.0.1
 // @resource     tungtung https://github.com/tygovansteenpaal/krunker-lab/releases/download/v1.0.0/tung_tung_tung_sahur.glb
-// @require      https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js
-// @require      https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/loaders/GLTFLoader.js
+// @require      https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js
+// @require      https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js
 // ==/UserScript==
 /* boot badge: proves the script loaded even if the menu fails */
 (function () {
@@ -2255,19 +2255,7 @@ try {
       }
     }
 
-    window.__krTP = { on: !!settings.thirdPerson, dist: settings.tpDist || 4, height: settings.tpHeight || 1.5 };
-    if (sf && sf.self && !sf.self._krTpHooked) {
-      try {
-        let _tpVal = !!sf.self.thirdPerson;
-        Object.defineProperty(sf.self, 'thirdPerson', {
-          get() { return window.__krTP && window.__krTP.on ? true : _tpVal; },
-          set(v) { _tpVal = v; },
-          configurable: true,
-        });
-        sf.self._krTpHooked = true;
-      } catch (e) {}
-    }
-
+    thirdPersonStep(sf);
     aimStep(sf);
     triggerStep();
     silentAimStep(sf);
@@ -2559,35 +2547,27 @@ try {
   document.addEventListener('visibilitychange', () => { if (document.hidden) window.__krAimKey = false; }, true);
   window.__krAimProbe = aim;
 
-  // third person: the engine player object we catch through defineProperty has
-  // the same thirdPerson flag the public scripts flip
-  setInterval(() => {
-    try {
-      // try __krPlayers (works with Tampermonkey doc-start)
-      const P = window.__krPlayers;
-      if (P && P.list) {
-        for (const o of P.list) {
-          if (o && o.isYou) {
-            o.thirdPerson = !!settings.thirdPerson;
-            if ('thirdPersonDist' in o) o.thirdPersonDist = settings.tpDist || 4;
-            return;
-          }
-        }
-      }
-      // fallback: scene self object (works with console injection)
-      const st = window.__krScene;
-      if (!st || !st.scene) return;
-      for (const ch of st.scene.children) {
-        if (!ch || ch.isObject3D !== true || !ch.children) continue;
-        let cam = null;
-        try { cam = ch.children[0] && ch.children[0].children && ch.children[0].children[0]; } catch (e) {}
-        if (!cam || cam.type !== 'PerspectiveCamera') continue;
-        if ('thirdPerson' in ch) ch.thirdPerson = !!settings.thirdPerson;
-        if ('thirdPersonDist' in ch) ch.thirdPersonDist = settings.tpDist || 4;
-        return;
-      }
-    } catch (e) {}
-  }, 100);
+  // third person: directly reposition the PerspectiveCamera in the player
+  // hierarchy every frame. The camera is at player.children[0].children[0].
+  // We store the original local position on first enable and restore on disable.
+  let _tpOrig = null;
+  function thirdPersonStep(sf) {
+    if (!sf || !sf.self) return;
+    const holder = sf.self.children && sf.self.children[0];
+    if (!holder) return;
+    const cam = holder.children && holder.children[0];
+    if (!cam || cam.type !== 'PerspectiveCamera') return;
+
+    if (settings.thirdPerson) {
+      if (!_tpOrig) _tpOrig = { x: cam.position.x, y: cam.position.y, z: cam.position.z };
+      const dist = settings.tpDist || 4;
+      const up = settings.tpHeight || 0.3;
+      cam.position.set(_tpOrig.x, _tpOrig.y + up, _tpOrig.z + dist);
+    } else if (_tpOrig) {
+      cam.position.set(_tpOrig.x, _tpOrig.y, _tpOrig.z);
+      _tpOrig = null;
+    }
+  }
 
   KR.unload = () => {
     if (api.menu) api.menu.show(false);
@@ -2812,25 +2792,26 @@ try {
 
   function ensureThreeAndGLTF(callback) {
     if (window.__GLTFLoader) { callback(window.__GLTFLoader); return; }
-    if (window.THREE && window.THREE.GLTFLoader) { window.__GLTFLoader = window.THREE.GLTFLoader; callback(window.__GLTFLoader); return; }
-
-    const v = '0.165.0';
-    const base = 'https://cdn.jsdelivr.net/npm/three@' + v;
-
-    if (!window.THREE) {
-      loadScript(base + '/build/three.min.js', () => {
-        loadScript(base + '/examples/js/loaders/GLTFLoader.js', () => {
-          const L = window.THREE && window.THREE.GLTFLoader;
-          if (L) { window.__GLTFLoader = L; callback(L); }
-          else { S.err = 'GLTFLoader missing after CDN load'; }
-        });
-      });
-    } else {
-      loadScript(base + '/examples/js/loaders/GLTFLoader.js', () => {
+    // already loaded (e.g. via Tampermonkey @require)
+    if (window.THREE && window.THREE.GLTFLoader) {
+      window.__GLTFLoader = window.THREE.GLTFLoader;
+      callback(window.__GLTFLoader);
+      return;
+    }
+    // load from CORS server vendor files (works for console injection)
+    const base = 'http://127.0.0.1:7799/extension/vendor';
+    const loadGLTFLoader = () => {
+      loadScript(base + '/GLTFLoader147.js', () => {
         const L = window.THREE && window.THREE.GLTFLoader;
         if (L) { window.__GLTFLoader = L; callback(L); }
-        else { S.err = 'GLTFLoader missing'; }
-      });
+        else { S.err = 'GLTFLoader147 missing on window.THREE'; }
+      }, () => { S.err = 'GLTFLoader147 load failed'; });
+    };
+    if (!window.THREE) {
+      loadScript(base + '/three147.min.js', loadGLTFLoader,
+        () => { S.err = 'three147 load failed'; });
+    } else {
+      loadGLTFLoader();
     }
   }
 

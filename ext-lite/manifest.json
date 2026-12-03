@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "Krunker Lab Lite",
+  "version": "1.0.0",
+  "description": "ESP, aim assist, triggerbot, menu and Sahur player skin for krunker.io",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://krunker.io/*",
+    "https://*.krunker.io/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://krunker.io/*",
+        "https://*.krunker.io/*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "stub.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "overlay.html",
+        "overlay.js",
+        "viewmodel.js",
+        "playerskin.js",
+        "scene.js",
+        "cheat.js",
+        "menu.js",
+        "bridge.js",
+        "assets/sahur.glb",
+        "vendor/three147.min.js",
+        "vendor/GLTFLoader147.js",
+        "vendor/three.module.js",
+        "vendor/GLTFLoader.js",
+        "vendor/RoomEnvironment.js",
+        "utils/BufferGeometryUtils.js"
+      ],
+      "matches": [
+        "https://krunker.io/*",
+        "https://*.krunker.io/*"
+      ]
+    }
+  ],
+  "action": {
+    "default_title": "Krunker Lab \u2014 status"
+  }
+}

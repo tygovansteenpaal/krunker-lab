@@ -185,25 +185,26 @@
 
   function ensureThreeAndGLTF(callback) {
     if (window.__GLTFLoader) { callback(window.__GLTFLoader); return; }
-    if (window.THREE && window.THREE.GLTFLoader) { window.__GLTFLoader = window.THREE.GLTFLoader; callback(window.__GLTFLoader); return; }
-
-    const v = '0.165.0';
-    const base = 'https://cdn.jsdelivr.net/npm/three@' + v;
-
-    if (!window.THREE) {
-      loadScript(base + '/build/three.min.js', () => {
-        loadScript(base + '/examples/js/loaders/GLTFLoader.js', () => {
-          const L = window.THREE && window.THREE.GLTFLoader;
-          if (L) { window.__GLTFLoader = L; callback(L); }
-          else { S.err = 'GLTFLoader missing after CDN load'; }
-        });
-      });
-    } else {
-      loadScript(base + '/examples/js/loaders/GLTFLoader.js', () => {
+    // already loaded (e.g. via Tampermonkey @require)
+    if (window.THREE && window.THREE.GLTFLoader) {
+      window.__GLTFLoader = window.THREE.GLTFLoader;
+      callback(window.__GLTFLoader);
+      return;
+    }
+    // load from CORS server vendor files (works for console injection)
+    const base = 'http://127.0.0.1:7799/extension/vendor';
+    const loadGLTFLoader = () => {
+      loadScript(base + '/GLTFLoader147.js', () => {
         const L = window.THREE && window.THREE.GLTFLoader;
         if (L) { window.__GLTFLoader = L; callback(L); }
-        else { S.err = 'GLTFLoader missing'; }
-      });
+        else { S.err = 'GLTFLoader147 missing on window.THREE'; }
+      }, () => { S.err = 'GLTFLoader147 load failed'; });
+    };
+    if (!window.THREE) {
+      loadScript(base + '/three147.min.js', loadGLTFLoader,
+        () => { S.err = 'three147 load failed'; });
+    } else {
+      loadGLTFLoader();
     }
   }
 

@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Krunker Lab",
+  "version": "8.5.0",
+  "description": "Load the overlay while you are already in a match",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://krunker.io/*",
+        "https://*.krunker.io/*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "stub.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "scene.js",
+        "cheat.js",
+        "menu.js",
+        "bridge.js"
+      ],
+      "matches": [
+        "https://krunker.io/*",
+        "https://*.krunker.io/*"
+      ]
+    }
+  ]
+}
