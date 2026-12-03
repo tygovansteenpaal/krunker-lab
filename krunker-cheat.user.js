@@ -9,7 +9,7 @@
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getResourceURL
 // @connect      127.0.0.1
-// @resource     tungtung http://127.0.0.1:7799/assets/tung_tung_tung_sahur.glb
+// @resource     tungtung https://github.com/tygovansteenpaal/krunker-lab/releases/download/v1.0.0/tung_tung_tung_sahur.glb
 // @require      https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js
 // @require      https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/loaders/GLTFLoader.js
 // ==/UserScript==
